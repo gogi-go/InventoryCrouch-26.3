@@ -14,22 +14,31 @@ public abstract class InventoryCrouchMixin {
     @Unique
     private boolean ic$keepCrouch;
 
+    @Unique
+    private boolean ic$hasScreen;
+
     @Inject(method = "setScreen", at = @At("HEAD"))
     private void ic$onSetScreen(Screen newScreen, CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        if (mc.player == null) return;
+        if (mc.player == null) {
+            ic$keepCrouch = false;
+            ic$hasScreen = newScreen != null;
+            return;
+        }
 
-        if (mc.screen == null && newScreen != null && mc.player.isShiftKeyDown()) {
+        if (!ic$hasScreen && newScreen != null && mc.player.isShiftKeyDown()) {
             ic$keepCrouch = true;
         } else if (newScreen == null) {
             ic$keepCrouch = false;
         }
+
+        ic$hasScreen = newScreen != null;
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void ic$onTick(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        if (mc.player == null || mc.screen == null || !ic$keepCrouch) return;
+        if (mc.player == null || !ic$hasScreen || !ic$keepCrouch) return;
 
         mc.options.keyShift.setDown(true);
     }
