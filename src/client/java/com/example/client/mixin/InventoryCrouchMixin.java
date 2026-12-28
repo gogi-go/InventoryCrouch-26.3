@@ -15,31 +15,39 @@ public abstract class InventoryCrouchMixin {
     private boolean ic$keepCrouch;
 
     @Unique
-    private boolean ic$hasScreen;
+    private boolean ic$hadScreen;
 
-    @Inject(method = "setScreen", at = @At("HEAD"), require = 0)
-    private void ic$onSetScreen(Screen newScreen, CallbackInfo ci) {
+    @Inject(method = "tick", at = @At("HEAD"), require = 0)
+    private void ic$onTickHead(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
         if (mc.player == null) {
             ic$keepCrouch = false;
-            ic$hasScreen = newScreen != null;
+            ic$hadScreen = false;
             return;
         }
 
-        if (!ic$hasScreen && newScreen != null && mc.player.isShiftKeyDown()) {
-            ic$keepCrouch = true;
-        } else if (newScreen == null) {
+        Screen currentScreen = mc.screen;
+        boolean hasScreen = currentScreen != null;
+
+        if (!ic$hadScreen && hasScreen) {
+            if (mc.player.isShiftKeyDown() || mc.player.isCrouching() || mc.options.keyShift.isDown()) {
+                ic$keepCrouch = true;
+            }
+        }
+
+        if (ic$hadScreen && !hasScreen) {
             ic$keepCrouch = false;
         }
 
-        ic$hasScreen = newScreen != null;
+        ic$hadScreen = hasScreen;
     }
 
     @Inject(method = "tick", at = @At("TAIL"), require = 0)
-    private void ic$onTick(CallbackInfo ci) {
+    private void ic$onTickTail(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
-        if (mc.player == null || !ic$hasScreen || !ic$keepCrouch) return;
+        if (mc.player == null || mc.screen == null || !ic$keepCrouch) return;
 
         mc.options.keyShift.setDown(true);
+        mc.player.setShiftKeyDown(true);
     }
 }
