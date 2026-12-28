@@ -17,7 +17,7 @@ public abstract class InventoryCrouchMixin {
     @Unique
     private boolean ic$hasScreen;
 
-    @Inject(method = "setScreen", at = @At("HEAD"))
+    @Inject(method = "setScreen", at = @At("HEAD"), require = 0)
     private void ic$onSetScreen(Screen newScreen, CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
         if (mc.player == null) {
@@ -35,7 +35,7 @@ public abstract class InventoryCrouchMixin {
         ic$hasScreen = newScreen != null;
     }
 
-    @Inject(method = "tick", at = @At("TAIL"))
+    @Inject(method = "tick", at = @At("TAIL"), require = 0)
     private void ic$onTick(CallbackInfo ci) {
         Minecraft mc = (Minecraft) (Object) this;
         if (mc.player == null || !ic$hasScreen || !ic$keepCrouch) return;
